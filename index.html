@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hypertrophy">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Hypertrophy Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1a1c21;--panel2:#22252c;--line:#343842;--txt:#f5f5f6;--muted:#a5a9b2;--red:#ff4d4d;--green:#57df91;--gold:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#17191e,#0e0f12 45%);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;background:#111216;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:19px}.brand span{color:var(--green)}.sub{font-size:11px;color:var(--muted);letter-spacing:1.8px;margin-top:4px}
+main{padding:16px;max-width:760px;margin:auto}.view{display:none}.view.active{display:block}
+h1{font-size:24px;margin:6px 0 14px}h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--panel2);border-radius:12px;padding:13px}.stat b{display:block;font-size:23px;margin-top:5px}.green{color:var(--green)}.red{color:var(--red)}
+button,.button{border:0;border-radius:12px;background:var(--green);color:#07120b;font-weight:800;padding:12px 14px;font-size:14px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.danger{background:#482326;color:#ffd9d9}.buttonrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#15171c;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--muted);padding:8px 2px;font-size:11px}nav button.active{color:var(--green)}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:#111318;color:var(--txt);padding:11px;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exercise{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:#17191e}
+.exhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.exname{font-weight:800}.sets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.sets label{font-size:10px;margin:0 0 4px}.sets input{padding:9px 5px;text-align:center}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 8px;font-size:10px;color:var(--muted);margin:3px 3px 3px 0}
+.session-item{padding:12px;border-bottom:1px solid var(--line)}.session-item:last-child{border:0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+a{color:var(--green)}.empty{padding:22px;text-align:center;color:var(--muted)}
+@media(min-width:650px){.sets{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">HYPERTROPHY <span>TRACKER</span> 🦁</div><div class="sub">LOW VOLUME / HIGH INTENSITY • PERSONAL EDITION</div></header>
+<main>
+<section id="dashboard" class="view active">
+<h1>Tableau de bord</h1>
+<div class="grid">
+ <div class="stat"><span class="tiny">Séances enregistrées</span><b id="statSessions">0</b></div>
+ <div class="stat"><span class="tiny">Tonnage du dernier entraînement</span><b id="statTonnage" class="green">—</b></div>
+</div>
+<div class="card"><h2>Programme hebdomadaire</h2><div id="week"></div></div>
+<div class="card"><h2>Règle de progression</h2><p>Augmenter la charge lorsque tu atteins <b class="green">20 répétitions</b> sur le mouvement, avec une exécution propre. Le RIR et les notes restent indispensables pour interpréter la performance.</p></div>
+<div class="card"><h2>Dernière séance</h2><div id="lastSession" class="muted">Aucune séance</div><div class="buttonrow"><button onclick="show('log')">＋ Enregistrer une séance</button></div></div>
+</section>
+<section id="log" class="view">
+<h1>Enregistrer une séance</h1>
+<div class="card">
+ <div class="row"><div><label>Date</label><input id="sessionDate" type="date"></div><div><label>Journée</label><select id="daySelect"></select></div></div>
+ <label>Ressenti général</label><input id="feeling" placeholder="Ex. super sensations, énergie…">
+ <label>Notes de séance</label><textarea id="sessionNotes" rows="2" placeholder="Réglages, douleurs, exécution, repos…"></textarea>
+</div>
+<div id="exerciseList"></div>
+<div class="buttonrow"><button class="secondary" onclick="addExercise()">＋ Ajouter un exercice</button><button onclick="saveSession()">Enregistrer la séance</button></div>
+</section>
+<section id="history" class="view">
+<h1>Historique & comparaisons</h1>
+<div class="card"><div class="row"><div><label>Filtrer par exercice</label><select id="exerciseFilter" onchange="renderHistory()"><option value="">Tous les exercices</option></select></div><div><label>Filtrer par jour</label><select id="dayFilter" onchange="renderHistory()"><option value="">Tous</option></select></div></div></div>
+<div id="historyList" class="card"></div>
+</section>
+<section id="data" class="view">
+<h1>Données & sauvegarde</h1>
+<div class="card"><h2>Stockage privé sur cet iPhone</h2><p class="muted">Les séances sont enregistrées dans le stockage local du navigateur sur cet appareil. Aucune synchronisation serveur n'est activée.</p><div class="buttonrow"><button onclick="exportData()">Exporter sauvegarde JSON</button><button class="secondary" onclick="exportChat()">Exporter pour ChatGPT</button></div></div>
+<div class="card"><h2>Importer une sauvegarde</h2><p class="tiny">Choisis un fichier JSON précédemment exporté depuis l'application.</p><input type="file" id="importFile" accept=".json,application/json"><div class="buttonrow"><button class="secondary" onclick="importData()">Importer le fichier</button></div></div>
+<div class="card"><h2>Programme de référence</h2><div id="programDetails"></div></div>
+<div class="card"><h2>À savoir</h2><p class="muted">Pour installer cette version comme une véritable icône PWA sur l'écran d'accueil, elle devra être publiée sur un hébergement HTTPS. Le fichier fourni fonctionne comme prototype autonome ; le stockage local dépend du navigateur et de son origine. Exporte régulièrement une sauvegarde JSON.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-view="dashboard" onclick="show('dashboard')">⌂<br>Accueil</button>
+<button data-view="log" onclick="show('log')">＋<br>Séance</button>
+<button data-view="history" onclick="show('history')">▤<br>Historique</button>
+<button data-view="data" onclick="show('data')">⚙<br>Données</button>
+</nav>
+<script>
+const KEY='hypertrophy_tracker_v1';
+const days=[
+['Lundi','Dos largeur / Pectoraux A'],
+['Mardi','Épaules / Bras A'],
+['Mercredi','Repos'],
+['Jeudi','Jambes A'],
+['Vendredi','Dos largeur / Épaules / Bras B'],
+['Samedi','Repos'],
+['Dimanche','Jambes B / Pectoraux B']
+];
+const seed=[];
+let db=load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&Array.isArray(x.sessions)?x:{sessions:[]};}catch(e){return {sessions:[]};}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));}
+function fmt(n){return Number(n||0).toLocaleString('fr-FR',{maximumFractionDigits:2});}
+function tonnage(ex){return (ex.sets||[]).reduce((s,x)=>s+(Number(ex.weight||0)*Number(x.reps||0)*(ex.perSide?2:1)),0);}
+function total(session){return (session.exercises||[]).reduce((s,e)=>s+tonnage(e),0);}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===id));if(id==='dashboard')renderDash();if(id==='history')renderHistory();if(id==='data')renderProgram();}
+function dateToday(){return new Date().toISOString().slice(0,10);}
+function init(){
+ document.getElementById('sessionDate').value=dateToday();
+ document.getElementById('daySelect').innerHTML=days.map(d=>`<option value="${d[0]}">${d[0]} — ${d[1]}</option>`).join('');
+ document.getElementById('daySelect').value=days[new Date().getDay()===0?6:new Date().getDay()-1][0];
+ document.getElementById('dayFilter').innerHTML='<option value="">Tous</option>'+days.map(d=>`<option>${d[0]}</option>`).join('');
+ document.getElementById('exerciseFilter').innerHTML='<option value="">Tous les exercices</option>'+[...new Set(db.sessions.flatMap(s=>s.exercises.map(e=>e.name)))].sort().map(n=>`<option></option>`).join('');
+ document.getElementById('exerciseFilter').innerHTML='<option value="">Tous les exercices</option>'+[...new Set(db.sessions.flatMap(s=>s.exercises.map(e=>e.name)))].sort().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+ renderDash();renderHistory();renderProgram();buildForm(monday);
+}
+function renderDash(){
+ document.getElementById('statSessions').textContent=db.sessions.length;
+ const last=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+ document.getElementById('statTonnage').textContent=last?fmt(total(last))+' kg':'—';
+ document.getElementById('week').innerHTML=days.map(d=>`<div class="session-item"><b>${d[0]}</b><div class="muted">${d[1]}</div></div>`).join('');
+ document.getElementById('lastSession').innerHTML=last?`<b>${fmtDate(last.date)} • ${esc(last.day)}</b><p class="green">${fmt(total(last))} kg de tonnage</p><span class="muted">${esc(last.feeling||'')}</span>`:'Aucune séance enregistrée.';
+}
+function buildForm(items){
+ const host=document.getElementById('exerciseList');host.innerHTML='';
+ items.forEach((e)=>addExercise(e));
+}
+function addExercise(e={}){
+ const host=document.getElementById('exerciseList'),id='ex'+Math.random().toString(36).slice(2);
+ const sets=e.sets?.length?e.sets:[{reps:'',rir:''},{reps:'',rir:''}];
+ const div=document.createElement('div');div.className='exercise';div.dataset.id=id;
+ div.innerHTML=`<div class="exhead"><div class="exname">Exercice</div><button class="danger" type="button" onclick="this.closest('.exercise').remove()">Retirer</button></div>
+ <label>Nom de l'exercice</label><input class="ename" value="${esc(e.name||'')}" placeholder="Nom du mouvement">
+ <div class="row"><div><label>Charge (kg)</label><input class="weight" type="number" step="0.01" value="${e.weight??''}"></div><div><label>Charge par côté ?</label><select class="perside"><option value="false" ${e.perSide?'':'selected'}>Non</option><option value="true" ${e.perSide?'selected':''}>Oui (×2)</option></select></div></div>
+ <div class="tiny">Séries • répétitions • RIR</div><div class="sethost">${sets.map(s=>setHTML(s)).join('')}</div>
+ <button class="secondary" type="button" onclick="addSet('${id}')">＋ Ajouter une série</button>
+ <label>Muscles sollicités / notes</label><input class="muscles" value="${esc(e.muscles||'')}" placeholder="Muscles principaux">
+ <label>Objectif / repos</label><input class="target" value="${esc(e.target||'')}" placeholder="Ex. 2 × 10–12 • repos 2 min">
+ <label>Notes</label><input class="enotes" value="${esc(e.notes||'')}" placeholder="Technique, réglage, ressenti…">`;
+ host.appendChild(div);
+}
+function setHTML(s={}){return `<div class="sets"><div><label>Rép.</label><input class="reps" type="number" min="0" value="${s.reps??''}" placeholder="10"></div><div><label>RIR</label><input class="rir" type="number" min="0" max="10" step=".5" value="${s.rir??''}" placeholder="2"></div><div><label>Repos*</label><input class="rest" placeholder="2 min" value="${esc(s.rest||'')}"></div><div><label>Qualité</label><select class="quality"><option>Propre</option><option ${s.quality==='Triche'?'selected':''}>Triche</option><option ${s.quality==='Aide'?'selected':''}>Aide</option></select></div></div>`;}
+function addSet(id){const el=document.querySelector(`[data-id="${id}"] .sethost`);el.insertAdjacentHTML('beforeend',setHTML());}
+function collect(){
+ const exercises=[...document.querySelectorAll('.exercise')].map(el=>({name:el.querySelector('.ename').value.trim(),weight:Number(el.querySelector('.weight').value||0),perSide:el.querySelector('.perside').value==='true',muscles:el.querySelector('.muscles').value,target:el.querySelector('.target').value,notes:el.querySelector('.enotes').value,sets:[...el.querySelectorAll('.sets')].map(s=>({reps:Number(s.querySelector('.reps').value||0),rir:s.querySelector('.rir').value===''?null:Number(s.querySelector('.rir').value),rest:s.querySelector('.rest').value,quality:s.querySelector('.quality').value})).filter(s=>s.reps>0)})).filter(e=>e.name);
+ return {id:'s'+Date.now(),date:document.getElementById('sessionDate').value,day:document.getElementById('daySelect').value,feeling:document.getElementById('feeling').value,notes:document.getElementById('sessionNotes').value,exercises};
+}
+function saveSession(){const s=collect();if(!s.date||!s.exercises.length){alert('Ajoute une date et au moins un exercice avec ses répétitions.');return;}db.sessions.push(s);persist();alert('Séance enregistrée sur cet appareil.');document.getElementById('feeling').value='';document.getElementById('sessionNotes').value='';buildForm([]);show('dashboard');}
+function renderHistory(){
+ const f=document.getElementById('exerciseFilter').value,day=document.getElementById('dayFilter').value;
+ const sessions=[...db.sessions].sort((a,b)=>b.date.localeCompare(a.date));
+ let out='';
+ sessions.forEach(s=>{const exs=s.exercises.filter(e=>(!f||e.name===f));if(day&&s.day!==day)return;if(!exs.length)return;
+ out+=`<div class="session-item"><b>${fmtDate(s.date)} • ${esc(s.day)}</b><div class="green">${fmt(total(s))} kg au total</div>${exs.map(e=>{const reps=e.sets.map(x=>x.reps).join(' / ');const rirs=e.sets.map(x=>x.rir===null?'—':x.rir).join(' / ');const prev=db.sessions.filter(p=>p.date<s.date).flatMap(p=>p.exercises.filter(z=>z.name===e.name)).pop();return `<p><b>${esc(e.name)}</b><br>${fmt(e.weight)} kg ${e.perSide?'par côté':''} • ${reps} reps • RIR ${rirs}<br><span class="tiny">Tonnage : ${fmt(tonnage(e))} kg${prev?` • Référence précédente : ${fmt(prev.weight)} kg, ${prev.sets.map(x=>x.reps).join('/') } reps`:''}</span>${e.notes?`<br><span class="tiny">${esc(e.notes)}</span>`:''}</p>`}).join('')}</div>`;
+ });
+ document.getElementById('historyList').innerHTML=out||'<div class="empty">Aucune séance ne correspond au filtre.</div>';
+}
+function renderProgram(){
+ document.getElementById('programDetails').innerHTML=days.map(d=>`<div class="session-item"><b>${d[0]}</b><div class="muted">${d[1]}</div></div>`).join('')+'<p class="tiny">Le détail des exercices des autres journées pourra être complété dans l’application au fil de tes séances.</p>';
+}
+function exportData(){download('hypertrophy-backup-'+dateToday()+'.json',JSON.stringify(db,null,2),'application/json');}
+function exportChat(){const payload={application:'Hypertrophy Tracker',exported_at:new Date().toISOString(),sessions:db.sessions};download('seances-pour-chatgpt-'+dateToday()+'.json',JSON.stringify(payload,null,2),'application/json');}
+function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function importData(){const f=document.getElementById('importFile').files[0];if(!f){alert('Choisis un fichier JSON.');return;}const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);const sessions=Array.isArray(x)?x:x.sessions;if(!Array.isArray(sessions))throw Error();if(!confirm('Remplacer les données actuelles par '+sessions.length+' séances ?'))return;db={sessions};persist();init();alert('Import terminé.');}catch(e){alert('Fichier invalide ou format non reconnu.');}};r.readAsText(f);}
+function fmtDate(d){return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+init();
+</script>
+</body></html>
